@@ -6,9 +6,30 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-Ready-blue)](https://www.typescriptlang.org/)
 [![MCPAmpel](https://img.shields.io/endpoint?url=https://mcpampel.com/badge/iPraBhu/mcp-perforce-server.json)](https://mcpampel.com/repo/iPraBhu/mcp-perforce-server)
 
-`mcp-perforce-server` is a Model Context Protocol server for Perforce (`p4`) with safe defaults, structured JSON responses, and both native-style and MCP-optimized workflows.
+**Connect AI coding assistants to Perforce Helix Core (P4) using the Model Context Protocol (MCP).** Inspect depots, review changelists, search source code, and understand workspace state from Cursor, Claude Desktop, or other compatible MCP clients.
 
-It is designed for AI assistants and IDE integrations that need Perforce access without relying on brittle shell scripting.
+Built with TypeScript, this open-source server provides 59 MCP tools, structured JSON responses, and read-only defaults. It uses the existing Perforce CLI and respects your Perforce account permissions.
+
+[Quick start](#quick-start) · [Example prompts](#example-prompts) · [Client configuration](MCP_CONFIG_EXAMPLES.md) · [Tool catalog](AGENTS.md) · [npm package](https://www.npmjs.com/package/mcp-perforce-server)
+
+## Why use a Perforce MCP server?
+
+- **Code review:** inspect changelists, diffs, file history, and associated jobs without manually collecting context.
+- **Code discovery:** search depot paths and retrieve relevant file content for AI-assisted development.
+- **Workspace diagnostics:** identify opened files, recent changes, and sync drift.
+- **Controlled access:** start with write operations and deletion blocked; enable additional capabilities only when needed.
+
+## Example prompts
+
+After configuring your MCP client, try these requests using paths and changelist numbers you are authorized to access:
+
+| Ask your AI assistant | Relevant MCP tool |
+| --- | --- |
+| Summarize changelist 12345 and explain its diff. | `p4_change_inspect` |
+| Show my workspace status and opened files. | `p4_workspace_snapshot` |
+| Find references to a symbol under //depot/project/... | `p4_search_inspect` |
+| Explain the history of this depot file. | `p4_file_inspect` |
+| Compare the sync state of two depot paths. | `p4_path_synccheck` |
 
 ## What It Provides
 
@@ -47,10 +68,10 @@ Requirements:
 - Perforce CLI available as `p4` or `p4.exe`
 - Valid Perforce environment via `.p4config` or MCP `env`
 
-## Quick Start
+## Quick start
 
 1. Install the Perforce CLI and ensure `p4` is on `PATH`.
-2. Configure Perforce credentials in `.p4config` or via MCP `env`.
+2. Configure your Perforce connection and authenticate using your organization's approved method (for example, `p4 login` where supported). Verify access with `p4 info`.
 3. Add the server to your MCP client.
 4. Start in the default safe profile before enabling any write-capable tools.
 
@@ -60,7 +81,6 @@ Example `.p4config`:
 P4PORT=ssl:perforce.example.com:1666
 P4USER=your-username
 P4CLIENT=your-workspace-name
-P4PASSWD=your-password-or-ticket
 ```
 
 Example MCP config using the globally installed server:
@@ -75,7 +95,7 @@ Example MCP config using the globally installed server:
 }
 ```
 
-Example MCP config with explicit credentials:
+Example MCP config with explicit connection settings (authenticate separately; do not commit credentials):
 
 ```json
 {
@@ -86,7 +106,6 @@ Example MCP config with explicit credentials:
         "P4PORT": "ssl:perforce.example.com:1666",
         "P4USER": "your-username",
         "P4CLIENT": "your-workspace-name",
-        "P4PASSWD": "your-password-or-ticket",
         "P4_READONLY_MODE": "true",
         "P4_DISABLE_DELETE": "true"
       }
@@ -268,6 +287,19 @@ Current verification baseline:
 - MCP client config examples: [MCP_CONFIG_EXAMPLES.md](MCP_CONFIG_EXAMPLES.md)
 - Publishing workflow: [PUBLISHING.md](PUBLISHING.md)
 - Release notes draft: [RELEASE_NOTES.md](RELEASE_NOTES.md)
+
+## Troubleshooting
+
+- **Server does not start:** verify `node --version`, `p4 -V`, and that both executables are available to the MCP client. GUI applications may inherit a different PATH from your terminal.
+- **Authentication or connection fails:** check `p4 info` and your login status using your approved Perforce authentication method.
+- **Write operation blocked:** this is expected with the default read-only profile. Review the safety model before enabling writes.
+- **Remote deployment:** restrict network access, enable authentication, configure allowed origins, and use TLS. Do not expose the default unauthenticated SSE listener publicly.
+
+## Feedback and contributions
+
+Found a bug, missing P4 command, or useful workflow? [Open an issue](https://github.com/iPraBhu/mcp-perforce-server/issues/new) with your client, operating system, and a sanitized reproduction. Pull requests are welcome. Never include credentials or proprietary depot content in public reports.
+
+If this project helps your team, consider starring the repository so others can discover it.
 
 ## License
 
